@@ -3,6 +3,7 @@ package com.mikkytrionze.auth.service;
 import com.mikkytrionze.auth.application.dto.request.SignInRequest;
 import com.mikkytrionze.auth.application.dto.request.SignOutRequest;
 import com.mikkytrionze.auth.application.dto.request.SignupRequest;
+import com.mikkytrionze.auth.application.exceptions.UserAlreadyExistsException;
 import com.mikkytrionze.auth.application.models.RefreshToken;
 import com.mikkytrionze.auth.application.models.User;
 import com.mikkytrionze.auth.application.repositories.RefreshTokenRepository;
@@ -124,7 +125,7 @@ class AuthServiceImplTest {
     }
 
     @Test
-    void registerUser_withDuplicateUsername_returnsFalse() {
+    void registerUser_withDuplicateUsername_throwsException() {
         String username = "existing-user";
 
         SignupRequest request = SignupRequest.builder()
@@ -135,9 +136,7 @@ class AuthServiceImplTest {
 
         when(userRepository.existsByUsername(username)).thenReturn(true);
 
-        Boolean result = authService.registerUser(request);
-
-        assertFalse(result);
+        assertThrows(UserAlreadyExistsException.class, () -> authService.registerUser(request));
         verify(userRepository).existsByUsername(username);
         verify(userRepository, never()).save(any());
     }

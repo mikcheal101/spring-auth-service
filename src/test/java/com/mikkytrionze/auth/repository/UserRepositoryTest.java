@@ -1,7 +1,9 @@
 package com.mikkytrionze.auth.repository;
 
 import com.mikkytrionze.auth.application.models.User;
+import com.mikkytrionze.auth.application.repositories.RefreshTokenRepository;
 import com.mikkytrionze.auth.application.repositories.UserRepository;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -15,6 +17,15 @@ class UserRepositoryTest {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private RefreshTokenRepository refreshTokenRepository;
+
+    @BeforeEach
+    void setUp() {
+        refreshTokenRepository.deleteAll();
+        userRepository.deleteAll();
+    }
 
     @Test
     void findByUsername_withExistingUser_returnsUser() {

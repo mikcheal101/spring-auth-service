@@ -1,9 +1,9 @@
 package com.mikkytrionze.auth.application.services.impl;
 
-import com.mikkytrionze.auth.application.dto.request.RefreshTokenRequest;
 import com.mikkytrionze.auth.application.dto.request.SignInRequest;
 import com.mikkytrionze.auth.application.dto.request.SignOutRequest;
 import com.mikkytrionze.auth.application.dto.request.SignupRequest;
+import com.mikkytrionze.auth.application.exceptions.UserAlreadyExistsException;
 import com.mikkytrionze.auth.application.models.RefreshToken;
 import com.mikkytrionze.auth.application.models.User;
 import com.mikkytrionze.auth.application.repositories.RefreshTokenRepository;
@@ -19,6 +19,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.util.Objects;
 import java.util.Optional;
 
 @Slf4j
@@ -41,6 +42,9 @@ public class AuthServiceImpl implements AuthService {
                         signInRequest.getPassword()
                 )
         ).getPrincipal();
+        if (Objects.isNull(userDetails.getUsername())) {
+            return null;
+        }
         return jwtUtil.generateToken(userDetails.getUsername());
     }
 
@@ -48,7 +52,7 @@ public class AuthServiceImpl implements AuthService {
     public Boolean registerUser(SignupRequest signupRequest) {
         if (userRepository.existsByUsername(signupRequest.getUsername())) {
             log.error("Username already taken: {}", signupRequest.getUsername());
-            return false;
+            throw new UserAlreadyExistsException("Username already taken: " + signupRequest.getUsername());
         }
 
         User user = User.builder()

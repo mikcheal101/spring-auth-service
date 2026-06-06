@@ -6,6 +6,7 @@ import com.mikkytrionze.auth.application.dto.request.SignInRequest;
 import com.mikkytrionze.auth.application.dto.request.SignOutRequest;
 import com.mikkytrionze.auth.application.dto.request.SignupRequest;
 import com.mikkytrionze.auth.application.controllers.AuthController;
+import com.mikkytrionze.auth.application.exceptions.UserAlreadyExistsException;
 import com.mikkytrionze.auth.application.services.AuthService;
 import com.mikkytrionze.auth.application.services.RefreshTokenService;
 import org.junit.jupiter.api.Test;
@@ -80,18 +81,16 @@ class AuthControllerTest {
     }
 
     @Test
-    void registerUser_withDuplicateUsername_returns200AndFalse() {
+    void registerUser_withDuplicateUsername_throwsException() {
         SignupRequest request = SignupRequest.builder()
                 .username("existing-user")
                 .password("Password123!")
                 .confirmPassword("Password123!")
                 .build();
-        when(authService.registerUser(request)).thenReturn(false);
+        when(authService.registerUser(request))
+                .thenThrow(new UserAlreadyExistsException("Username already taken: existing-user"));
 
-        ResponseEntity<Boolean> response = authController.registerUser(request);
-
-        assertEquals(HttpStatus.OK, response.getStatusCode());
-        assertFalse(response.getBody());
+        assertThrows(UserAlreadyExistsException.class, () -> authController.registerUser(request));
         verify(authService).registerUser(request);
     }
 
