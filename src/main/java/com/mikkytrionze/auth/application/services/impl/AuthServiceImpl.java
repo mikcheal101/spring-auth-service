@@ -1,0 +1,52 @@
+package com.mikkytrionze.auth.application.services.impl;
+
+import com.mikkytrionze.auth.application.dto.request.SignInRequest;
+import com.mikkytrionze.auth.application.dto.request.SignupRequest;
+import com.mikkytrionze.auth.application.models.User;
+import com.mikkytrionze.auth.application.repositories.UserRepository;
+import com.mikkytrionze.auth.application.security.JwtUtil;
+import com.mikkytrionze.auth.application.services.AuthService;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class AuthServiceImpl implements AuthService {
+
+    private final AuthenticationManager authenticationManager;
+    private final JwtUtil jwtUtil;
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
+
+    @Override
+    public String authenticateUser(SignInRequest signInRequest) {
+        UserDetails userDetails = (UserDetails) authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(
+                        signInRequest.getUsername(),
+                        signInRequest.getPassword()
+                )
+        ).getPrincipal();
+        return jwtUtil.generateToken(userDetails.getUsername());
+    }
+
+    @Override
+    public Boolean registerUser(SignupRequest signupRequest) {
+        if (userRepository.existsByUsername(signupRequest.getUsername())) {
+            log.error("Username already taken: {}", signupRequest.getUsername());
+            return false;
+        }
+
+        User user = User.builder()
+                .username(signupRequest.getUsername())
+                .password(passwordEncoder.encode(signupRequest.getPassword()))
+                .build();
+        userRepository.save(user);
+        return true;
+    }
+}
