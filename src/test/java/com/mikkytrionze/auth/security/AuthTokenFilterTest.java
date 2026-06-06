@@ -2,6 +2,7 @@ package com.mikkytrionze.auth.security;
 
 import com.mikkytrionze.auth.application.security.AuthTokenFilter;
 import com.mikkytrionze.auth.application.security.JwtUtil;
+import com.mikkytrionze.auth.application.services.TokenBlacklistService;
 import com.mikkytrionze.auth.application.services.UserService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.http.HttpServletRequest;
@@ -29,6 +30,9 @@ class AuthTokenFilterTest {
     private UserService userService;
 
     @Mock
+    private TokenBlacklistService tokenBlacklistService;
+
+    @Mock
     private HttpServletRequest request;
 
     @Mock
@@ -42,7 +46,7 @@ class AuthTokenFilterTest {
     @BeforeEach
     void setUp() {
         SecurityContextHolder.clearContext();
-        authTokenFilter = new AuthTokenFilter(jwtUtil, userService);
+        authTokenFilter = new AuthTokenFilter(jwtUtil, userService, tokenBlacklistService);
     }
 
     @Test
@@ -108,5 +112,26 @@ class AuthTokenFilterTest {
 
         verify(filterChain).doFilter(request, response);
         assertNull(SecurityContextHolder.getContext().getAuthentication());
+    }
+
+    @Test
+    void doFilterInternal_withBlacklistedJwt_doesNotSetAuthentication() throws Exception {
+        String token = "blacklisted-jwt";
+        String jti = "compromised-jti";
+
+        when(request.getHeader("Authorization")).thenReturn("Bearer " + token);
+        when(jwtUtil.validateJwt(token)).thenReturn(true);
+        when(jwtUtil.getTokenIdFromToken(token)).thenReturn(jti);
+        when(tokenBlacklistService.isBlacklisted(jti)).thenReturn(true);
+
+        authTokenFilter.doFilterInternal(request, response, filterChain);
+
+        verify(filterChain).doFilter(request, response);
+        assertNull(SecurityContextHolder.getContext().getAuthentication());
+        verify(jwtUtil).validateJwt(token);
+        verify(jwtUtil).getTokenIdFromToken(token);
+        verify(tokenBlacklistService).isBlacklisted(jti);
+        verify(jwtUtil, never()).getUsernameFromToken(token);
+        verify(userService, never()).loadUserByUsername(any());
     }
 }

@@ -3,6 +3,7 @@ package com.mikkytrionze.auth.application.config;
 import com.mikkytrionze.auth.application.security.AuthEntryPoint;
 import com.mikkytrionze.auth.application.security.AuthTokenFilter;
 import com.mikkytrionze.auth.application.security.JwtUtil;
+import com.mikkytrionze.auth.application.services.TokenBlacklistService;
 import com.mikkytrionze.auth.application.services.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
@@ -23,10 +24,11 @@ public class WebSecurityConfig {
     private final JwtUtil jwtUtil;
     private final UserService userService;
     private final AuthEntryPoint authEntryPoint;
+    private final TokenBlacklistService tokenBlacklistService;
 
     @Bean
     public AuthTokenFilter authenticationJwtTokenFilter() {
-        return new AuthTokenFilter(jwtUtil, userService);
+        return new AuthTokenFilter(jwtUtil, userService, tokenBlacklistService);
     }
 
     @Bean

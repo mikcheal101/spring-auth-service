@@ -1,5 +1,6 @@
 package com.mikkytrionze.auth.application.security;
 
+import com.mikkytrionze.auth.application.services.TokenBlacklistService;
 import com.mikkytrionze.auth.application.services.UserService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -22,6 +23,7 @@ public class AuthTokenFilter extends OncePerRequestFilter {
 
     private final JwtUtil jwtUtil;
     private final UserService userService;
+    private final TokenBlacklistService tokenBlacklistService;
 
     @Override
     public void doFilterInternal(
@@ -31,14 +33,19 @@ public class AuthTokenFilter extends OncePerRequestFilter {
         try {
             String jwt = parseJwt(httpServletRequest);
             if (jwt != null && jwtUtil.validateJwt(jwt)) {
-                String username = jwtUtil.getUsernameFromToken(jwt);
-                UserDetails userDetails = userService.loadUserByUsername(username);
-                UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(
-                        userDetails,
-                        null,
-                        userDetails.getAuthorities()
-                );
-                SecurityContextHolder.getContext().setAuthentication(authenticationToken);
+                String jti = jwtUtil.getTokenIdFromToken(jwt);
+                if (tokenBlacklistService.isBlacklisted(jti)) {
+                    log.warn("Blacklisted token rejected: {}", jti);
+                } else {
+                    String username = jwtUtil.getUsernameFromToken(jwt);
+                    UserDetails userDetails = userService.loadUserByUsername(username);
+                    UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(
+                            userDetails,
+                            null,
+                            userDetails.getAuthorities()
+                    );
+                    SecurityContextHolder.getContext().setAuthentication(authenticationToken);
+                }
             }
         } catch (Exception e) {
             log.error("Cannot set user authentication: {}", e.getMessage());

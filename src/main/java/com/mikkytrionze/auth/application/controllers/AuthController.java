@@ -1,8 +1,11 @@
 package com.mikkytrionze.auth.application.controllers;
 
+import com.mikkytrionze.auth.application.dto.request.RefreshTokenRequest;
 import com.mikkytrionze.auth.application.dto.request.SignInRequest;
+import com.mikkytrionze.auth.application.dto.request.SignOutRequest;
 import com.mikkytrionze.auth.application.dto.request.SignupRequest;
 import com.mikkytrionze.auth.application.services.AuthService;
+import com.mikkytrionze.auth.application.services.RefreshTokenService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -19,6 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthController {
 
     private final AuthService authService;
+    private final RefreshTokenService refreshTokenService;
 
     @PostMapping("/sign-in")
     public ResponseEntity<String> authenticateUser(@RequestBody @Valid SignInRequest signInRequest) {
@@ -30,5 +34,17 @@ public class AuthController {
     public ResponseEntity<Boolean> registerUser(@RequestBody @Valid SignupRequest signupRequest) {
         Boolean response = authService.registerUser(signupRequest);
         return ResponseEntity.ok().body(response);
+    }
+
+    @PostMapping("/refresh")
+    public ResponseEntity<String> refreshToken(@RequestBody @Valid RefreshTokenRequest refreshTokenRequest) {
+        String token = refreshTokenService.getRefreshToken(refreshTokenRequest);
+        return ResponseEntity.ok().body(token);
+    }
+
+    @PostMapping("/sign-out")
+    public ResponseEntity<Boolean> signOutUser(@RequestBody @Valid SignOutRequest signoutRequest) {
+        Boolean loggedOutSuccessfully = authService.logOutUser(signoutRequest);
+        return ResponseEntity.ok().body(loggedOutSuccessfully);
     }
 }

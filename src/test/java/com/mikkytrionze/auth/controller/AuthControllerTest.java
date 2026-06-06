@@ -1,10 +1,13 @@
 package com.mikkytrionze.auth.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.mikkytrionze.auth.application.dto.request.RefreshTokenRequest;
 import com.mikkytrionze.auth.application.dto.request.SignInRequest;
+import com.mikkytrionze.auth.application.dto.request.SignOutRequest;
 import com.mikkytrionze.auth.application.dto.request.SignupRequest;
 import com.mikkytrionze.auth.application.controllers.AuthController;
 import com.mikkytrionze.auth.application.services.AuthService;
+import com.mikkytrionze.auth.application.services.RefreshTokenService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -12,6 +15,8 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -24,6 +29,9 @@ class AuthControllerTest {
 
     @Mock
     private AuthService authService;
+
+    @Mock
+    private RefreshTokenService refreshTokenService;
 
     private final ObjectMapper objectMapper = new ObjectMapper();
 
@@ -117,5 +125,71 @@ class AuthControllerTest {
 
         assertEquals("test-user", request.getUsername());
         assertEquals("test-pass", request.getPassword());
+    }
+
+    @Test
+    void refreshToken_withValidRequest_returns200AndNewToken() {
+        RefreshTokenRequest request = new RefreshTokenRequest(Map.of("refreshToken", "valid-refresh-jwt"));
+        when(refreshTokenService.getRefreshToken(request)).thenReturn("new-access-token");
+
+        ResponseEntity<String> response = authController.refreshToken(request);
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertEquals("new-access-token", response.getBody());
+        verify(refreshTokenService).getRefreshToken(request);
+    }
+
+    @Test
+    void refreshToken_whenTokenExpired_propagatesException() {
+        RefreshTokenRequest request = new RefreshTokenRequest(Map.of("refreshToken", "expired-refresh-jwt"));
+        when(refreshTokenService.getRefreshToken(request))
+                .thenThrow(new RuntimeException("Token expired!"));
+
+        assertThrows(RuntimeException.class, () -> authController.refreshToken(request));
+        verify(refreshTokenService).getRefreshToken(request);
+    }
+
+    @Test
+    void refreshToken_whenTokenNotFound_propagatesException() {
+        RefreshTokenRequest request = new RefreshTokenRequest(Map.of("refreshToken", "nonexistent-refresh-jwt"));
+        when(refreshTokenService.getRefreshToken(request))
+                .thenThrow(new RuntimeException("Token expired!"));
+
+        assertThrows(RuntimeException.class, () -> authController.refreshToken(request));
+        verify(refreshTokenService).getRefreshToken(request);
+    }
+
+    @Test
+    void signOutUser_withValidRequest_returns200AndTrue() {
+        SignOutRequest request = SignOutRequest.builder().token("valid-refresh-jwt").build();
+        when(authService.logOutUser(request)).thenReturn(true);
+
+        ResponseEntity<Boolean> response = authController.signOutUser(request);
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertTrue(response.getBody());
+        verify(authService).logOutUser(request);
+    }
+
+    @Test
+    void signOutUser_withNonExistentToken_returns200AndFalse() {
+        SignOutRequest request = SignOutRequest.builder().token("nonexistent-token").build();
+        when(authService.logOutUser(request)).thenReturn(false);
+
+        ResponseEntity<Boolean> response = authController.signOutUser(request);
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertFalse(response.getBody());
+        verify(authService).logOutUser(request);
+    }
+
+    @Test
+    void signOutUser_whenServiceThrowsException_propagatesIt() {
+        SignOutRequest request = SignOutRequest.builder().token("error-token").build();
+        when(authService.logOutUser(request))
+                .thenThrow(new RuntimeException("Logout failed"));
+
+        assertThrows(RuntimeException.class, () -> authController.signOutUser(request));
+        verify(authService).logOutUser(request);
     }
 }

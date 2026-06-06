@@ -11,6 +11,7 @@ import org.springframework.stereotype.Component;
 import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
+import java.util.UUID;
 
 @Slf4j
 @Component
@@ -20,7 +21,7 @@ public class JwtUtil {
     private String jwtSecret;
 
     @Value("${jwt.expiration}")
-    private String jwtExpirationMs;
+    private Long jwtExpirationMs;
 
     private SecretKey secretKey;
 
@@ -30,10 +31,16 @@ public class JwtUtil {
     }
 
     public String generateToken(String username) {
+        return generateToken(username, jwtExpirationMs, "access");
+    }
+
+    public String generateToken(String username, long expirationMs, String tokenType) {
         return Jwts.builder()
+                .id(UUID.randomUUID().toString())
                 .subject(username)
+                .claim("type", tokenType)
                 .issuedAt(new Date())
-                .expiration(new Date(System.currentTimeMillis() + Long.parseLong(jwtExpirationMs)))
+                .expiration(new Date(System.currentTimeMillis() + expirationMs))
                 .signWith(secretKey, SignatureAlgorithm.HS256)
                 .compact();
     }
@@ -45,6 +52,25 @@ public class JwtUtil {
                 .parseSignedClaims(token)
                 .getPayload()
                 .getSubject();
+    }
+
+    public String getTokenIdFromToken(String token) {
+        return Jwts.parser()
+                .verifyWith(secretKey)
+                .build()
+                .parseSignedClaims(token)
+                .getPayload()
+                .getId();
+    }
+
+    public long getExpirationFromToken(String token) {
+        Date expiration = Jwts.parser()
+                .verifyWith(secretKey)
+                .build()
+                .parseSignedClaims(token)
+                .getPayload()
+                .getExpiration();
+        return expiration.getTime() - System.currentTimeMillis();
     }
 
     public boolean validateJwt(String jwt) {

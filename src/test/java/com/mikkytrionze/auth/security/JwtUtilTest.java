@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class JwtUtilTest {
 
     private static final String SECRET = "thisIsMyTestSecretKeyForJwtUnitTestingPurposesOnly1234567890";
-    private static final String EXPIRATION = "3600000";
+    private static final Long EXPIRATION = 3600000L;
 
     private JwtUtil jwtUtil;
 
@@ -77,7 +77,7 @@ class JwtUtilTest {
     void validateJwt_withExpiredToken_returnsFalse() throws Exception {
         JwtUtil shortLivedJwt = new JwtUtil();
         ReflectionTestUtils.setField(shortLivedJwt, "jwtSecret", SECRET);
-        ReflectionTestUtils.setField(shortLivedJwt, "jwtExpirationMs", "-1000");
+        ReflectionTestUtils.setField(shortLivedJwt, "jwtExpirationMs", -1000L);
         shortLivedJwt.init();
 
         String token = shortLivedJwt.generateToken("test-user");
@@ -106,5 +106,25 @@ class JwtUtilTest {
     @Test
     void validateJwt_withNullToken_returnsFalse() {
         assertFalse(jwtUtil.validateJwt(null));
+    }
+
+    @Test
+    void getTokenIdFromToken_withValidToken_returnsJti() {
+        String token = jwtUtil.generateToken("test-user");
+
+        String jti = jwtUtil.getTokenIdFromToken(token);
+
+        assertNotNull(jti);
+        assertFalse(jti.isBlank());
+    }
+
+    @Test
+    void getExpirationFromToken_withValidToken_returnsPositiveTtl() {
+        String token = jwtUtil.generateToken("test-user");
+
+        long ttl = jwtUtil.getExpirationFromToken(token);
+
+        assertTrue(ttl > 0);
+        assertTrue(ttl <= EXPIRATION);
     }
 }
