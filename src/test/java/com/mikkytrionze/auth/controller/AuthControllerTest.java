@@ -6,6 +6,7 @@ import com.mikkytrionze.auth.application.dto.request.SignInRequest;
 import com.mikkytrionze.auth.application.dto.request.SignOutRequest;
 import com.mikkytrionze.auth.application.dto.request.SignupRequest;
 import com.mikkytrionze.auth.application.controllers.AuthController;
+import com.mikkytrionze.auth.application.dto.response.SignInResponse;
 import com.mikkytrionze.auth.application.exceptions.UserAlreadyExistsException;
 import com.mikkytrionze.auth.application.services.AuthService;
 import com.mikkytrionze.auth.application.services.RefreshTokenService;
@@ -38,16 +39,25 @@ class AuthControllerTest {
 
     @Test
     void authenticateUser_withValidRequest_returns200AndToken() {
+        String token = "jwt-token";
+        String refreshToken = "refresh-token";
+
         SignInRequest request = SignInRequest.builder()
                 .username("super-admin")
                 .password("super-admin")
                 .build();
-        when(authService.authenticateUser(request)).thenReturn("jwt-token");
+        SignInResponse signInResponse = SignInResponse.builder()
+                .refreshToken(refreshToken)
+                .token(token)
+                .build();
 
-        ResponseEntity<String> response = authController.authenticateUser(request);
+        when(authService.authenticateUser(request)).thenReturn(signInResponse);
+
+        ResponseEntity<SignInResponse> response = authController.authenticateUser(request);
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
-        assertEquals("jwt-token", response.getBody());
+        assertEquals(token, response.getBody().getToken());
+        assertEquals(refreshToken, response.getBody().getRefreshToken());
         verify(authService).authenticateUser(request);
     }
 

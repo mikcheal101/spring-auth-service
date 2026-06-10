@@ -3,6 +3,7 @@ package com.mikkytrionze.auth.application.services.impl;
 import com.mikkytrionze.auth.application.dto.request.SignInRequest;
 import com.mikkytrionze.auth.application.dto.request.SignOutRequest;
 import com.mikkytrionze.auth.application.dto.request.SignupRequest;
+import com.mikkytrionze.auth.application.dto.response.SignInResponse;
 import com.mikkytrionze.auth.application.exceptions.UserAlreadyExistsException;
 import com.mikkytrionze.auth.application.models.RefreshToken;
 import com.mikkytrionze.auth.application.models.User;
@@ -10,6 +11,7 @@ import com.mikkytrionze.auth.application.repositories.RefreshTokenRepository;
 import com.mikkytrionze.auth.application.repositories.UserRepository;
 import com.mikkytrionze.auth.application.security.JwtUtil;
 import com.mikkytrionze.auth.application.services.AuthService;
+import com.mikkytrionze.auth.application.services.RefreshTokenService;
 import com.mikkytrionze.auth.application.services.TokenBlacklistService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -33,9 +35,10 @@ public class AuthServiceImpl implements AuthService {
     private final RefreshTokenRepository refreshTokenRepository;
     private final PasswordEncoder passwordEncoder;
     private final TokenBlacklistService tokenBlacklistService;
+    private final RefreshTokenService refreshTokenService;
 
     @Override
-    public String authenticateUser(SignInRequest signInRequest) {
+    public SignInResponse authenticateUser(SignInRequest signInRequest) {
         UserDetails userDetails = (UserDetails) authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
                         signInRequest.getUsername(),
@@ -45,7 +48,10 @@ public class AuthServiceImpl implements AuthService {
         if (Objects.isNull(userDetails.getUsername())) {
             return null;
         }
-        return jwtUtil.generateToken(userDetails.getUsername());
+        return SignInResponse.builder()
+                .token(jwtUtil.generateToken(userDetails.getUsername()))
+                .refreshToken(refreshTokenService.createRefreshToken(userDetails.getUsername()).getToken())
+                .build();
     }
 
     @Override

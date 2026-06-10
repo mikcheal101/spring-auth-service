@@ -4,7 +4,7 @@ import com.mikkytrionze.auth.application.dto.request.RefreshTokenRequest;
 import com.mikkytrionze.auth.application.models.RefreshToken;
 
 public interface RefreshTokenService {
-    RefreshToken createRefreshToken(Long userId);
+    RefreshToken createRefreshToken(String username);
     Boolean isTokenExpired(RefreshToken refreshToken);
     String getRefreshToken(RefreshTokenRequest refreshTokenRequest);
 }

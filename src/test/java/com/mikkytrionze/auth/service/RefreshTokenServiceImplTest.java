@@ -103,7 +103,8 @@ class RefreshTokenServiceImplTest {
 
     @Test
     void createRefreshToken_withValidUserId_returnsSavedToken() {
-        User user = User.builder().id(1L).username("test-user").build();
+        String username = "test-user";
+        User user = User.builder().id(1L).username(username).build();
         Instant now = Instant.now();
         RefreshToken refreshToken = RefreshToken.builder()
                 .user(user)
@@ -111,30 +112,32 @@ class RefreshTokenServiceImplTest {
                 .token("generated-refresh-jwt")
                 .build();
 
-        when(userRepository.findById(1L)).thenReturn(Optional.of(user));
-        when(jwtUtil.generateToken("test-user", 86400000L, "refresh")).thenReturn("generated-refresh-jwt");
+        when(userRepository.findByUsername(username)).thenReturn(Optional.of(user));
+        when(jwtUtil.generateToken(username, 86400000L, "refresh")).thenReturn("generated-refresh-jwt");
         when(refreshTokenRepository.save(any(RefreshToken.class))).thenReturn(refreshToken);
 
-        RefreshToken result = refreshTokenService.createRefreshToken(1L);
+        RefreshToken result = refreshTokenService.createRefreshToken(username);
 
         assertNotNull(result);
         assertEquals("generated-refresh-jwt", result.getToken());
         assertEquals(user, result.getUser());
-        verify(userRepository).findById(1L);
-        verify(jwtUtil).generateToken("test-user", 86400000L, "refresh");
+        verify(userRepository).findByUsername(username);
+        verify(jwtUtil).generateToken(username, 86400000L, "refresh");
         verify(refreshTokenRepository).save(any(RefreshToken.class));
     }
 
     @Test
     void createRefreshToken_withInvalidUserId_throws() {
-        when(userRepository.findById(99L)).thenReturn(Optional.empty());
+        String username = "test-username";
+
+        when(userRepository.findByUsername(username)).thenReturn(Optional.empty());
 
         RuntimeException exception = assertThrows(
                 RuntimeException.class,
-                () -> refreshTokenService.createRefreshToken(99L)
+                () -> refreshTokenService.createRefreshToken(username)
         );
-        assertEquals("User not found with id: 99", exception.getMessage());
-        verify(userRepository).findById(99L);
+        assertEquals("User not found with username: " + username, exception.getMessage());
+        verify(userRepository).findByUsername(username);
         verify(refreshTokenRepository, never()).save(any());
     }
 

@@ -3,12 +3,14 @@ package com.mikkytrionze.auth.service;
 import com.mikkytrionze.auth.application.dto.request.SignInRequest;
 import com.mikkytrionze.auth.application.dto.request.SignOutRequest;
 import com.mikkytrionze.auth.application.dto.request.SignupRequest;
+import com.mikkytrionze.auth.application.dto.response.SignInResponse;
 import com.mikkytrionze.auth.application.exceptions.UserAlreadyExistsException;
 import com.mikkytrionze.auth.application.models.RefreshToken;
 import com.mikkytrionze.auth.application.models.User;
 import com.mikkytrionze.auth.application.repositories.RefreshTokenRepository;
 import com.mikkytrionze.auth.application.repositories.UserRepository;
 import com.mikkytrionze.auth.application.security.JwtUtil;
+import com.mikkytrionze.auth.application.services.RefreshTokenService;
 import com.mikkytrionze.auth.application.services.TokenBlacklistService;
 import com.mikkytrionze.auth.application.services.impl.AuthServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
@@ -23,6 +25,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import java.time.Instant;
 import java.util.Collections;
 
 import java.util.Optional;
@@ -51,13 +54,22 @@ class AuthServiceImplTest {
     private RefreshTokenRepository refreshTokenRepository;
 
     @Mock
+    private RefreshTokenService refreshTokenService;
+
+    @Mock
     private TokenBlacklistService tokenBlacklistService;
 
     private AuthServiceImpl authService;
 
     @BeforeEach
     void setUp() {
-        authService = new AuthServiceImpl(authenticationManager, jwtUtil, userRepository, refreshTokenRepository, passwordEncoder, tokenBlacklistService);
+        authService = new AuthServiceImpl(authenticationManager,
+                jwtUtil,
+                userRepository,
+                refreshTokenRepository,
+                passwordEncoder,
+                tokenBlacklistService,
+                refreshTokenService);
     }
 
     @Test
@@ -65,6 +77,12 @@ class AuthServiceImplTest {
         String username = "test-user";
         String password = "test-password";
         String expectedToken = "jwt-token";
+        RefreshToken refreshToken = RefreshToken.builder()
+                .user(User.builder().build())
+                .id(99L)
+                .expiryDate(Instant.now())
+                .token("refresh-token")
+                .build();
 
         SignInRequest request = SignInRequest.builder()
                 .username(username)
@@ -79,10 +97,12 @@ class AuthServiceImplTest {
         when(authenticationManager.authenticate(any(UsernamePasswordAuthenticationToken.class)))
                 .thenReturn(authentication);
         when(jwtUtil.generateToken(username)).thenReturn(expectedToken);
+        when(refreshTokenService.createRefreshToken(username)).thenReturn(refreshToken);
 
-        String token = authService.authenticateUser(request);
+        SignInResponse response = authService.authenticateUser(request);
 
-        assertEquals(expectedToken, token);
+        assertEquals(expectedToken, response.getToken());
+        assertEquals(refreshToken.getToken(), response.getRefreshToken());
         verify(authenticationManager).authenticate(any(UsernamePasswordAuthenticationToken.class));
         verify(jwtUtil).generateToken(username);
     }

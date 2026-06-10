@@ -4,6 +4,7 @@ import com.mikkytrionze.auth.application.dto.request.RefreshTokenRequest;
 import com.mikkytrionze.auth.application.dto.request.SignInRequest;
 import com.mikkytrionze.auth.application.dto.request.SignOutRequest;
 import com.mikkytrionze.auth.application.dto.request.SignupRequest;
+import com.mikkytrionze.auth.application.dto.response.SignInResponse;
 import com.mikkytrionze.auth.application.exceptions.UserAlreadyExistsException;
 import com.mikkytrionze.auth.application.services.AuthService;
 import com.mikkytrionze.auth.application.services.RefreshTokenService;
@@ -29,8 +30,8 @@ public class AuthController {
     private final RefreshTokenService refreshTokenService;
 
     @PostMapping("/sign-in")
-    public ResponseEntity<String> authenticateUser(@RequestBody @Valid SignInRequest signInRequest) {
-        String response = authService.authenticateUser(signInRequest);
+    public ResponseEntity<SignInResponse> authenticateUser(@RequestBody @Valid SignInRequest signInRequest) {
+        SignInResponse response = authService.authenticateUser(signInRequest);
         return ResponseEntity.ok().body(response);
     }
 
