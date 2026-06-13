@@ -1,7 +1,7 @@
 package com.mikkytrionze.auth.infrastructure.database;
 
-import com.mikkytrionze.auth.application.models.User;
-import com.mikkytrionze.auth.application.repositories.UserRepository;
+import com.mikkytrionze.auth.domain.model.User;
+import com.mikkytrionze.auth.domain.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;

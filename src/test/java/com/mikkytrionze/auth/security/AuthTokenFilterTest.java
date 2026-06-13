@@ -1,9 +1,9 @@
 package com.mikkytrionze.auth.security;
 
-import com.mikkytrionze.auth.application.security.AuthTokenFilter;
-import com.mikkytrionze.auth.application.security.JwtUtil;
-import com.mikkytrionze.auth.application.services.TokenBlacklistService;
-import com.mikkytrionze.auth.application.services.UserService;
+import com.mikkytrionze.auth.infrastructure.security.AuthTokenFilter;
+import com.mikkytrionze.auth.infrastructure.security.JwtUtil;
+import com.mikkytrionze.auth.domain.service.TokenBlacklistService;
+import com.mikkytrionze.auth.application.service.UserService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;

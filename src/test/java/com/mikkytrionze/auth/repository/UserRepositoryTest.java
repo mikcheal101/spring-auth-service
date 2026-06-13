@@ -1,8 +1,8 @@
 package com.mikkytrionze.auth.repository;
 
-import com.mikkytrionze.auth.application.models.User;
-import com.mikkytrionze.auth.application.repositories.RefreshTokenRepository;
-import com.mikkytrionze.auth.application.repositories.UserRepository;
+import com.mikkytrionze.auth.domain.model.User;
+import com.mikkytrionze.auth.domain.repository.RefreshTokenRepository;
+import com.mikkytrionze.auth.domain.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

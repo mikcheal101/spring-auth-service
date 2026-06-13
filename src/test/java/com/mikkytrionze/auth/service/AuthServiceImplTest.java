@@ -1,18 +1,18 @@
 package com.mikkytrionze.auth.service;
 
-import com.mikkytrionze.auth.application.dto.request.SignInRequest;
-import com.mikkytrionze.auth.application.dto.request.SignOutRequest;
-import com.mikkytrionze.auth.application.dto.request.SignupRequest;
-import com.mikkytrionze.auth.application.dto.response.SignInResponse;
-import com.mikkytrionze.auth.application.exceptions.UserAlreadyExistsException;
-import com.mikkytrionze.auth.application.models.RefreshToken;
-import com.mikkytrionze.auth.application.models.User;
-import com.mikkytrionze.auth.application.repositories.RefreshTokenRepository;
-import com.mikkytrionze.auth.application.repositories.UserRepository;
-import com.mikkytrionze.auth.application.security.JwtUtil;
-import com.mikkytrionze.auth.application.services.RefreshTokenService;
-import com.mikkytrionze.auth.application.services.TokenBlacklistService;
-import com.mikkytrionze.auth.application.services.impl.AuthServiceImpl;
+import com.mikkytrionze.auth.api.request.SignInRequest;
+import com.mikkytrionze.auth.api.request.SignOutRequest;
+import com.mikkytrionze.auth.api.request.SignupRequest;
+import com.mikkytrionze.auth.api.response.SignInResponse;
+import com.mikkytrionze.auth.application.exception.UserAlreadyExistsException;
+import com.mikkytrionze.auth.domain.model.RefreshToken;
+import com.mikkytrionze.auth.domain.model.User;
+import com.mikkytrionze.auth.domain.repository.RefreshTokenRepository;
+import com.mikkytrionze.auth.domain.repository.UserRepository;
+import com.mikkytrionze.auth.infrastructure.security.JwtUtil;
+import com.mikkytrionze.auth.domain.service.RefreshTokenService;
+import com.mikkytrionze.auth.domain.service.TokenBlacklistService;
+import com.mikkytrionze.auth.application.service.AuthServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -163,24 +163,28 @@ class AuthServiceImplTest {
 
     @Test
     void logOutUser_withValidRefreshToken_deletesAndReturnsTrue() {
-        String token = "valid-refresh-jwt";
-        SignOutRequest request = SignOutRequest.builder().token(token).build();
-        RefreshToken refreshToken = RefreshToken.builder().token(token).build();
+        String refreshTokenValue = "valid-refresh-jwt";
+        SignOutRequest request = SignOutRequest.builder()
+                .refreshToken(refreshTokenValue)
+                .build();
+        RefreshToken storedToken = RefreshToken.builder()
+                .token(refreshTokenValue)
+                .build();
 
-        when(refreshTokenRepository.findByToken(token)).thenReturn(Optional.of(refreshToken));
+        when(refreshTokenRepository.findByToken(refreshTokenValue)).thenReturn(Optional.of(storedToken));
 
         Boolean result = authService.logOutUser(request);
 
         assertTrue(result);
-        verify(refreshTokenRepository).findByToken(token);
-        verify(refreshTokenRepository).delete(refreshToken);
+        verify(refreshTokenRepository).findByToken(refreshTokenValue);
+        verify(refreshTokenRepository).delete(storedToken);
         verify(tokenBlacklistService, never()).blacklist(any(), anyLong());
     }
 
     @Test
     void logOutUser_withNonExistentToken_returnsFalse() {
         String token = "nonexistent-token";
-        SignOutRequest request = SignOutRequest.builder().token(token).build();
+        SignOutRequest request = SignOutRequest.builder().refreshToken(token).build();
 
         when(refreshTokenRepository.findByToken(token)).thenReturn(Optional.empty());
 
@@ -198,10 +202,11 @@ class AuthServiceImplTest {
         String accessToken = "access-jwt-token";
         String jti = "uuid-jti";
         SignOutRequest request = SignOutRequest.builder()
-                .token(refreshTokenValue)
                 .accessToken(accessToken)
+                .refreshToken(refreshTokenValue)
                 .build();
-        RefreshToken storedToken = RefreshToken.builder().token(refreshTokenValue).build();
+        RefreshToken storedToken = RefreshToken.builder()
+                .token(refreshTokenValue).build();
 
         when(jwtUtil.getTokenIdFromToken(accessToken)).thenReturn(jti);
         when(jwtUtil.getExpirationFromToken(accessToken)).thenReturn(1800000L);
@@ -222,8 +227,8 @@ class AuthServiceImplTest {
         String refreshTokenValue = "valid-refresh-jwt";
         String accessToken = "expired-access-jwt";
         SignOutRequest request = SignOutRequest.builder()
-                .token(refreshTokenValue)
                 .accessToken(accessToken)
+                .refreshToken(refreshTokenValue)
                 .build();
         RefreshToken storedToken = RefreshToken.builder().token(refreshTokenValue).build();
 

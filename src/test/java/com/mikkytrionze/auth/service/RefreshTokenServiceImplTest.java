@@ -1,12 +1,13 @@
 package com.mikkytrionze.auth.service;
 
-import com.mikkytrionze.auth.application.dto.request.RefreshTokenRequest;
-import com.mikkytrionze.auth.application.models.RefreshToken;
-import com.mikkytrionze.auth.application.models.User;
-import com.mikkytrionze.auth.application.repositories.RefreshTokenRepository;
-import com.mikkytrionze.auth.application.repositories.UserRepository;
-import com.mikkytrionze.auth.application.security.JwtUtil;
-import com.mikkytrionze.auth.application.services.impl.RefreshTokenServiceImpl;
+import com.mikkytrionze.auth.api.request.RefreshTokenRequest;
+import com.mikkytrionze.auth.api.response.RefreshTokenResponse;
+import com.mikkytrionze.auth.domain.model.RefreshToken;
+import com.mikkytrionze.auth.domain.model.User;
+import com.mikkytrionze.auth.domain.repository.RefreshTokenRepository;
+import com.mikkytrionze.auth.domain.repository.UserRepository;
+import com.mikkytrionze.auth.infrastructure.security.JwtUtil;
+import com.mikkytrionze.auth.application.service.RefreshTokenServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -56,9 +57,9 @@ class RefreshTokenServiceImplTest {
         when(refreshTokenRepository.findByToken("valid-refresh-jwt")).thenReturn(Optional.of(storedToken));
         when(jwtUtil.generateToken("test-user")).thenReturn("new-access-token");
 
-        String result = refreshTokenService.getRefreshToken(request);
+        RefreshTokenResponse result = refreshTokenService.getRefreshToken(request);
 
-        assertEquals("new-access-token", result);
+        assertEquals("new-access-token", result.getRefreshToken());
         verify(refreshTokenRepository).findByToken("valid-refresh-jwt");
         verify(jwtUtil).generateToken("test-user");
         verify(refreshTokenRepository, never()).delete(any());
