@@ -1,5 +1,7 @@
 package com.mikkytrionze.auth.infrastructure.security;
 
+import com.mikkytrionze.auth.domain.model.Permission;
+import com.mikkytrionze.auth.domain.model.Role;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.MalformedJwtException;
@@ -9,12 +11,15 @@ import io.jsonwebtoken.security.SecurityException;
 import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
 
 import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
-import java.util.Date;
-import java.util.UUID;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Component
@@ -35,6 +40,28 @@ public class JwtUtil {
 
     public String generateToken(String username) {
         return generateToken(username, jwtExpirationMs, "access");
+    }
+
+    public String generateTokenUsingUserDetails(UserDetails user) {
+        return generateToken(user, jwtExpirationMs, "access");
+    }
+
+    public String generateToken(UserDetails user, long jwtExpirationMs, String tokenType) {
+
+        Set<String> authorities = user.getAuthorities()
+                .stream()
+                .map(GrantedAuthority::getAuthority)
+                .collect(Collectors.toSet());
+
+        return Jwts.builder()
+                .id(UUID.randomUUID().toString())
+                .subject(user.getUsername())
+                .claim("type", tokenType)
+                .claim("authorities", authorities)
+                .issuedAt(new Date())
+                .expiration(new Date(System.currentTimeMillis() + jwtExpirationMs))
+                .signWith(secretKey)
+                .compact();
     }
 
     public String generateToken(String username, long expirationMs, String tokenType) {

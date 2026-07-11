@@ -17,10 +17,13 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -48,8 +51,9 @@ public class AuthServiceImpl implements AuthService {
         if (Objects.isNull(userDetails.getUsername())) {
             return null;
         }
+
         return SignInResponse.builder()
-                .token(jwtUtil.generateToken(userDetails.getUsername()))
+                .token(jwtUtil.generateTokenUsingUserDetails(userDetails))
                 .refreshToken(refreshTokenService.createRefreshToken(userDetails.getUsername()).getToken())
                 .build();
     }
