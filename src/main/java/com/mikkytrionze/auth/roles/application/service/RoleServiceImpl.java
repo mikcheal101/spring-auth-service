@@ -31,7 +31,7 @@ public class RoleServiceImpl implements RoleService {
     public List<RolesResponse> fetchRoles() {
         return roleRepository.findAll()
                 .stream()
-                .map(role -> new RolesResponse(role.getId(), role.getName().toString()))
+                .map(roleMapper::toResponse)
                 .toList();
     }
 
