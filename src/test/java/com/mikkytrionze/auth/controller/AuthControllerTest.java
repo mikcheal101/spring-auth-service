@@ -1,16 +1,16 @@
 package com.mikkytrionze.auth.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.mikkytrionze.auth.api.request.RefreshTokenRequest;
-import com.mikkytrionze.auth.api.request.SignInRequest;
-import com.mikkytrionze.auth.api.request.SignOutRequest;
-import com.mikkytrionze.auth.api.request.SignupRequest;
-import com.mikkytrionze.auth.api.AuthController;
-import com.mikkytrionze.auth.api.response.RefreshTokenResponse;
-import com.mikkytrionze.auth.api.response.SignInResponse;
-import com.mikkytrionze.auth.application.exception.UserAlreadyExistsException;
-import com.mikkytrionze.auth.domain.service.AuthService;
-import com.mikkytrionze.auth.domain.service.RefreshTokenService;
+import com.mikkytrionze.auth.user.api.request.RefreshTokenRequest;
+import com.mikkytrionze.auth.user.api.request.SignInRequest;
+import com.mikkytrionze.auth.user.api.request.SignOutRequest;
+import com.mikkytrionze.auth.user.api.request.SignupRequest;
+import com.mikkytrionze.auth.user.api.AuthController;
+import com.mikkytrionze.auth.user.api.response.RefreshTokenResponse;
+import com.mikkytrionze.auth.user.api.response.SignInResponse;
+import com.mikkytrionze.auth.user.application.exception.UserAlreadyExistsException;
+import com.mikkytrionze.auth.user.domain.service.AuthService;
+import com.mikkytrionze.auth.user.domain.service.RefreshTokenService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -18,8 +18,6 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-
-import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -139,7 +137,7 @@ class AuthControllerTest {
 
     @Test
     void refreshToken_withValidRequest_returns200AndNewToken() {
-        RefreshTokenRequest request = new RefreshTokenRequest(Map.of("refreshToken", "valid-refresh-jwt"));
+        RefreshTokenRequest request = new RefreshTokenRequest("valid-refresh-jwt");
         String token = "new-access-token";
         RefreshTokenResponse refreshTokenResponse = RefreshTokenResponse.builder()
                 .refreshToken(token)
@@ -155,7 +153,7 @@ class AuthControllerTest {
 
     @Test
     void refreshToken_whenTokenExpired_propagatesException() {
-        RefreshTokenRequest request = new RefreshTokenRequest(Map.of("refreshToken", "expired-refresh-jwt"));
+        RefreshTokenRequest request = new RefreshTokenRequest("expired-refresh-jwt");
         when(refreshTokenService.getRefreshToken(request))
                 .thenThrow(new RuntimeException("Token expired!"));
 
@@ -165,7 +163,7 @@ class AuthControllerTest {
 
     @Test
     void refreshToken_whenTokenNotFound_propagatesException() {
-        RefreshTokenRequest request = new RefreshTokenRequest(Map.of("refreshToken", "nonexistent-refresh-jwt"));
+        RefreshTokenRequest request = new RefreshTokenRequest("nonexistent-refresh-jwt");
         when(refreshTokenService.getRefreshToken(request))
                 .thenThrow(new RuntimeException("Token expired!"));
 

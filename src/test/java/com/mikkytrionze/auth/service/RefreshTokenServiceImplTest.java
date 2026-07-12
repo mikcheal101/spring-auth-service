@@ -1,13 +1,13 @@
 package com.mikkytrionze.auth.service;
 
-import com.mikkytrionze.auth.api.request.RefreshTokenRequest;
-import com.mikkytrionze.auth.api.response.RefreshTokenResponse;
-import com.mikkytrionze.auth.domain.model.RefreshToken;
-import com.mikkytrionze.auth.domain.model.User;
-import com.mikkytrionze.auth.domain.repository.RefreshTokenRepository;
-import com.mikkytrionze.auth.domain.repository.UserRepository;
-import com.mikkytrionze.auth.infrastructure.security.JwtUtil;
-import com.mikkytrionze.auth.application.service.RefreshTokenServiceImpl;
+import com.mikkytrionze.auth.user.api.request.RefreshTokenRequest;
+import com.mikkytrionze.auth.user.api.response.RefreshTokenResponse;
+import com.mikkytrionze.auth.user.domain.model.RefreshToken;
+import com.mikkytrionze.auth.user.domain.model.User;
+import com.mikkytrionze.auth.user.domain.repository.RefreshTokenRepository;
+import com.mikkytrionze.auth.user.domain.repository.UserRepository;
+import com.mikkytrionze.auth.user.infrastructure.security.JwtUtil;
+import com.mikkytrionze.auth.user.application.service.RefreshTokenServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -17,7 +17,6 @@ import org.springframework.context.ApplicationContextException;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.time.Instant;
-import java.util.Map;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -52,7 +51,7 @@ class RefreshTokenServiceImplTest {
                 .token("valid-refresh-jwt")
                 .expiryDate(Instant.now().plusMillis(100000))
                 .build();
-        RefreshTokenRequest request = new RefreshTokenRequest(Map.of("refreshToken", "valid-refresh-jwt"));
+        RefreshTokenRequest request = new RefreshTokenRequest("valid-refresh-jwt");
 
         when(refreshTokenRepository.findByToken("valid-refresh-jwt")).thenReturn(Optional.of(storedToken));
         when(jwtUtil.generateToken("test-user")).thenReturn("new-access-token");
@@ -73,7 +72,7 @@ class RefreshTokenServiceImplTest {
                 .token("expired-refresh-jwt")
                 .expiryDate(Instant.now().minusMillis(1000))
                 .build();
-        RefreshTokenRequest request = new RefreshTokenRequest(Map.of("refreshToken", "expired-refresh-jwt"));
+        RefreshTokenRequest request = new RefreshTokenRequest("expired-refresh-jwt");
 
         when(refreshTokenRepository.findByToken("expired-refresh-jwt")).thenReturn(Optional.of(expiredToken));
 
@@ -88,7 +87,7 @@ class RefreshTokenServiceImplTest {
 
     @Test
     void getRefreshToken_withNonExistentToken_throws() {
-        RefreshTokenRequest request = new RefreshTokenRequest(Map.of("refreshToken", "nonexistent-refresh-jwt"));
+        RefreshTokenRequest request = new RefreshTokenRequest("nonexistent-refresh-jwt");
 
         when(refreshTokenRepository.findByToken("nonexistent-refresh-jwt")).thenReturn(Optional.empty());
 

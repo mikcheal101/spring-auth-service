@@ -1,8 +1,8 @@
 package com.mikkytrionze.auth.service;
 
-import com.mikkytrionze.auth.domain.model.User;
-import com.mikkytrionze.auth.domain.repository.UserRepository;
-import com.mikkytrionze.auth.application.service.UserService;
+import com.mikkytrionze.auth.user.domain.model.User;
+import com.mikkytrionze.auth.user.domain.repository.UserRepository;
+import com.mikkytrionze.auth.user.application.service.UserService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

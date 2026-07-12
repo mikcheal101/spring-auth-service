@@ -1,6 +1,6 @@
 package com.mikkytrionze.auth.security;
 
-import com.mikkytrionze.auth.infrastructure.security.AuthEntryPoint;
+import com.mikkytrionze.auth.user.infrastructure.security.AuthEntryPoint;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.junit.jupiter.api.BeforeEach;

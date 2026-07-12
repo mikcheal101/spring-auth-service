@@ -1,8 +1,8 @@
 package com.mikkytrionze.auth.validation;
 
-import com.mikkytrionze.auth.api.request.SignupRequest;
-import com.mikkytrionze.auth.api.validation.PasswordsMatch;
-import com.mikkytrionze.auth.api.validation.PasswordsMatchValidator;
+import com.mikkytrionze.auth.user.api.request.SignupRequest;
+import com.mikkytrionze.auth.user.api.validation.PasswordsMatch;
+import com.mikkytrionze.auth.user.api.validation.PasswordsMatchValidator;
 import jakarta.validation.ConstraintValidatorContext;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

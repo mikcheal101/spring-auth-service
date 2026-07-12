@@ -1,6 +1,6 @@
 package com.mikkytrionze.auth.security;
 
-import com.mikkytrionze.auth.infrastructure.security.JwtUtil;
+import com.mikkytrionze.auth.user.infrastructure.security.JwtUtil;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import org.junit.jupiter.api.BeforeEach;
