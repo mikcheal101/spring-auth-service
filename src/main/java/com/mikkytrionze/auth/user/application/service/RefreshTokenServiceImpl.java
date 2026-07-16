@@ -6,7 +6,7 @@ import com.mikkytrionze.auth.user.domain.model.RefreshToken;
 import com.mikkytrionze.auth.user.domain.model.User;
 import com.mikkytrionze.auth.user.domain.repository.RefreshTokenRepository;
 import com.mikkytrionze.auth.user.domain.repository.UserRepository;
-import com.mikkytrionze.auth.user.infrastructure.security.JwtUtil;
+import com.mikkytrionze.infrastructure.jwt.JwtUtil;
 import com.mikkytrionze.auth.user.domain.service.RefreshTokenService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

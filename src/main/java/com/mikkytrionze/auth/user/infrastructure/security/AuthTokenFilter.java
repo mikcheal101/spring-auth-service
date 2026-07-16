@@ -1,7 +1,8 @@
 package com.mikkytrionze.auth.user.infrastructure.security;
 
 import com.mikkytrionze.auth.user.domain.service.TokenBlacklistService;
-import com.mikkytrionze.auth.user.application.service.UserService;
+import com.mikkytrionze.auth.user.domain.service.UserLookupService;
+import com.mikkytrionze.infrastructure.jwt.JwtUtil;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -22,7 +23,7 @@ import java.io.IOException;
 public class AuthTokenFilter extends OncePerRequestFilter {
 
     private final JwtUtil jwtUtil;
-    private final UserService userService;
+    private final UserLookupService userLookupService;
     private final TokenBlacklistService tokenBlacklistService;
 
     @Override
@@ -38,7 +39,7 @@ public class AuthTokenFilter extends OncePerRequestFilter {
                     log.warn("Blacklisted token rejected: {}", jti);
                 } else {
                     String username = jwtUtil.getUsernameFromToken(jwt);
-                    UserDetails userDetails = userService.loadUserByUsername(username);
+                    UserDetails userDetails = userLookupService.loadUserByUsername(username);
                     UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(
                             userDetails,
                             null,

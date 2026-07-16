@@ -1,10 +1,10 @@
 package com.mikkytrionze.auth.user.infrastructure.config;
 
+import com.mikkytrionze.auth.user.domain.service.TokenBlacklistService;
+import com.mikkytrionze.auth.user.domain.service.UserLookupService;
 import com.mikkytrionze.auth.user.infrastructure.security.AuthEntryPoint;
 import com.mikkytrionze.auth.user.infrastructure.security.AuthTokenFilter;
-import com.mikkytrionze.auth.user.infrastructure.security.JwtUtil;
-import com.mikkytrionze.auth.user.domain.service.TokenBlacklistService;
-import com.mikkytrionze.auth.user.application.service.UserService;
+import com.mikkytrionze.infrastructure.jwt.JwtUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -21,7 +21,6 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
-
 import java.util.List;
 
 @Configuration
@@ -31,14 +30,12 @@ import java.util.List;
 public class WebSecurityConfig {
 
     private final JwtUtil jwtUtil;
-    private final UserService userService;
+    private final UserLookupService userLookupService;
     private final AuthEntryPoint authEntryPoint;
     private final TokenBlacklistService tokenBlacklistService;
+    private final AuthTokenFilter authTokenFilter;
 
-    @Bean
-    public AuthTokenFilter authenticationJwtTokenFilter() {
-        return new AuthTokenFilter(jwtUtil, userService, tokenBlacklistService);
-    }
+
 
     @Bean
     public AuthenticationManager authenticationManager(
@@ -78,7 +75,7 @@ public class WebSecurityConfig {
                                 .permitAll()
                                 .anyRequest()
                                 .authenticated())
-                .addFilterBefore(authenticationJwtTokenFilter(), UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(authTokenFilter, UsernamePasswordAuthenticationFilter.class)
                 .build();
     }
 }

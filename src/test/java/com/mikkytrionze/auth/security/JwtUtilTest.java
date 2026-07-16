@@ -1,11 +1,10 @@
 package com.mikkytrionze.auth.security;
 
-import com.mikkytrionze.auth.user.infrastructure.security.JwtUtil;
+import com.mikkytrionze.infrastructure.jwt.JwtUtil;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.test.util.ReflectionTestUtils;
 
 import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
@@ -22,10 +21,7 @@ class JwtUtilTest {
 
     @BeforeEach
     void setUp() {
-        jwtUtil = new JwtUtil();
-        ReflectionTestUtils.setField(jwtUtil, "jwtSecret", SECRET);
-        ReflectionTestUtils.setField(jwtUtil, "jwtExpirationMs", EXPIRATION);
-        jwtUtil.init();
+        jwtUtil = new JwtUtil(SECRET, EXPIRATION, 86400000L);
     }
 
     @Test
@@ -74,15 +70,10 @@ class JwtUtilTest {
     }
 
     @Test
-    void validateJwt_withExpiredToken_returnsFalse() throws Exception {
-        JwtUtil shortLivedJwt = new JwtUtil();
-        ReflectionTestUtils.setField(shortLivedJwt, "jwtSecret", SECRET);
-        ReflectionTestUtils.setField(shortLivedJwt, "jwtExpirationMs", -1000L);
-        shortLivedJwt.init();
+    void validateJwt_withExpiredToken_returnsFalse() {
+        JwtUtil shortLivedJwt = new JwtUtil(SECRET, -1000L, 86400000L);
 
         String token = shortLivedJwt.generateToken("test-user");
-
-        Thread.sleep(10);
 
         assertFalse(shortLivedJwt.validateJwt(token));
     }

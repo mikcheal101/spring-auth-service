@@ -9,7 +9,7 @@ import com.mikkytrionze.auth.user.domain.model.RefreshToken;
 import com.mikkytrionze.auth.user.domain.model.User;
 import com.mikkytrionze.auth.user.domain.repository.RefreshTokenRepository;
 import com.mikkytrionze.auth.user.domain.repository.UserRepository;
-import com.mikkytrionze.auth.user.infrastructure.security.JwtUtil;
+import com.mikkytrionze.infrastructure.jwt.JwtUtil;
 import com.mikkytrionze.auth.user.domain.service.AuthService;
 import com.mikkytrionze.auth.user.domain.service.RefreshTokenService;
 import com.mikkytrionze.auth.user.domain.service.TokenBlacklistService;
@@ -17,12 +17,16 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -49,8 +53,13 @@ public class AuthServiceImpl implements AuthService {
             return null;
         }
 
+        Set<String> authorities = userDetails.getAuthorities()
+                .stream()
+                .map(GrantedAuthority::getAuthority)
+                .collect(Collectors.toSet());
+
         return SignInResponse.builder()
-                .token(jwtUtil.generateTokenUsingUserDetails(userDetails))
+                .token(jwtUtil.generateToken(userDetails.getUsername(), Map.of("authorities", authorities)))
                 .refreshToken(refreshTokenService.createRefreshToken(userDetails.getUsername()).getToken())
                 .build();
     }

@@ -3,9 +3,9 @@ package com.mikkytrionze.auth.service;
 import com.mikkytrionze.auth.user.domain.model.User;
 import com.mikkytrionze.auth.user.domain.repository.UserRepository;
 import com.mikkytrionze.auth.user.application.service.UserService;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -22,12 +22,8 @@ class UserServiceTest {
     @Mock
     private UserRepository userRepository;
 
+    @InjectMocks
     private UserService userService;
-
-    @BeforeEach
-    void setUp() {
-        userService = new UserService(userRepository);
-    }
 
     @Test
     void loadUserByUsername_withExistingUser_returnsUserDetails() {
