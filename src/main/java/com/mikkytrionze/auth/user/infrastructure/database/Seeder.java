@@ -8,6 +8,7 @@ import com.mikkytrionze.auth.roles.domain.model.Role;
 import com.mikkytrionze.auth.user.domain.model.User;
 import com.mikkytrionze.auth.roles.domain.repository.RoleRepository;
 import com.mikkytrionze.auth.roles.domain.service.PermissionService;
+import com.mikkytrionze.auth.user.domain.service.UserLookupService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
@@ -32,7 +33,7 @@ public class Seeder {
     private static final String ADMIN_CRED = "super-admin";
 
     @Bean
-    CommandLineRunner seedSuperAdmin(UserService userService) {
+    CommandLineRunner seedSuperAdmin(UserService userService, UserLookupService userLookupService) {
         return args -> {
 
             Set<Permission> allPermissions = List.of(
@@ -60,7 +61,7 @@ public class Seeder {
 
             seedRoles(null);
 
-            if (Objects.isNull(userService.findByUsername(ADMIN_CRED))) {
+            if (Objects.isNull(userLookupService.findByUsername(ADMIN_CRED))) {
                 Role superAdminRole = roleRepository.findByName(ERole.SUPER_ADMIN)
                         .orElseThrow(() -> new RuntimeException("SUPER_ADMIN role not found"));
                 superAdminRole.setPermissions(wantedPermissions);

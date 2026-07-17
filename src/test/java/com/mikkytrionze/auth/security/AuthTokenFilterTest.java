@@ -1,5 +1,6 @@
 package com.mikkytrionze.auth.security;
 
+import com.mikkytrionze.auth.user.domain.service.UserLookupService;
 import com.mikkytrionze.auth.user.infrastructure.security.AuthTokenFilter;
 import com.mikkytrionze.infrastructure.jwt.JwtUtil;
 import com.mikkytrionze.auth.user.domain.service.TokenBlacklistService;
@@ -10,6 +11,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -27,7 +29,7 @@ class AuthTokenFilterTest {
     private JwtUtil jwtUtil;
 
     @Mock
-    private UserService userService;
+    private UserLookupService userLookupService;
 
     @Mock
     private TokenBlacklistService tokenBlacklistService;
@@ -41,13 +43,8 @@ class AuthTokenFilterTest {
     @Mock
     private FilterChain filterChain;
 
+    @InjectMocks
     private AuthTokenFilter authTokenFilter;
-
-    @BeforeEach
-    void setUp() {
-        SecurityContextHolder.clearContext();
-        authTokenFilter = new AuthTokenFilter(jwtUtil, userService, tokenBlacklistService);
-    }
 
     @Test
     void doFilterInternal_withNoAuthHeader_passesThrough() throws Exception {
@@ -69,7 +66,7 @@ class AuthTokenFilterTest {
         when(request.getHeader("Authorization")).thenReturn("Bearer " + token);
         when(jwtUtil.validateJwt(token)).thenReturn(true);
         when(jwtUtil.getUsernameFromToken(token)).thenReturn(username);
-        when(userService.loadUserByUsername(username)).thenReturn(userDetails);
+        when(userLookupService.loadUserByUsername(username)).thenReturn(userDetails);
 
         authTokenFilter.doFilterInternal(request, response, filterChain);
 
@@ -132,6 +129,6 @@ class AuthTokenFilterTest {
         verify(jwtUtil).getTokenIdFromToken(token);
         verify(tokenBlacklistService).isBlacklisted(jti);
         verify(jwtUtil, never()).getUsernameFromToken(token);
-        verify(userService, never()).loadUserByUsername(any());
+        verify(userLookupService, never()).loadUserByUsername(any());
     }
 }
