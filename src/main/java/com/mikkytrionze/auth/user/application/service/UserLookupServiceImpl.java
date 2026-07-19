@@ -48,4 +48,10 @@ public class UserLookupServiceImpl implements UserLookupService {
                 user.getPassword(),
                 permissions);
     }
+
+    @Override
+    public User findByUserId(Long userId) {
+        log.info("Finding user with userId: {}", userId);
+        return userRepository.findById(userId).orElse(null);    
+    }
 }

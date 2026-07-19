@@ -2,19 +2,16 @@ package com.mikkytrionze.auth.service;
 
 import com.mikkytrionze.auth.user.domain.model.User;
 import com.mikkytrionze.auth.user.domain.repository.UserRepository;
+import com.mikkytrionze.auth.user.domain.service.UserLookupService;
 import com.mikkytrionze.auth.user.application.service.UserService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
-
-import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class UserServiceTest {
@@ -22,35 +19,54 @@ class UserServiceTest {
     @Mock
     private UserRepository userRepository;
 
+    @Mock
+    private UserLookupService userLookupService;
+
     @InjectMocks
     private UserService userService;
 
     @Test
-    void loadUserByUsername_withExistingUser_returnsUserDetails() {
-        String username = "test-user";
-        String password = "encoded-password";
-        User user = User.builder()
-                .id(1L)
-                .username(username)
-                .password(password)
-                .build();
+    void saveObject_withValidUser_savesAndFlushes() {
+        User user = User.builder().username("test-user").password("encoded").build();
+        when(userLookupService.findByUsername("test-user")).thenReturn(null);
+        when(userRepository.saveAndFlush(user)).thenReturn(user);
 
-        when(userRepository.findByUsername(username)).thenReturn(Optional.of(user));
+        User result = userService.saveObject(user);
 
-        UserDetails userDetails = userService.loadUserByUsername(username);
-
-        assertNotNull(userDetails);
-        assertEquals(username, userDetails.getUsername());
-        assertEquals(password, userDetails.getPassword());
-        assertTrue(userDetails.getAuthorities().isEmpty());
+        assertNotNull(result);
+        verify(userRepository).saveAndFlush(user);
     }
 
     @Test
-    void loadUserByUsername_withNonexistentUser_throwsException() {
-        String username = "nonexistent-user";
+    void saveObject_withExistingUsername_doesNotSave() {
+        User existingUser = User.builder().id(1L).username("existing").password("pw").build();
+        User newUser = User.builder().username("existing").password("new-pw").build();
+        when(userLookupService.findByUsername("existing")).thenReturn(existingUser);
 
-        when(userRepository.findByUsername(username)).thenReturn(Optional.empty());
+        User result = userService.saveObject(newUser);
 
-        assertThrows(UsernameNotFoundException.class, () -> userService.loadUserByUsername(username));
+        assertNotNull(result);
+        verify(userRepository, never()).saveAndFlush(any());
+    }
+
+    @Test
+    void saveObject_withNullUser_throwsException() {
+        assertThrows(IllegalArgumentException.class, () -> userService.saveObject(null));
+    }
+
+    @Test
+    void updateObject_withValidUser_saves() {
+        User user = User.builder().id(1L).username("test-user").password("pw").build();
+        when(userRepository.save(user)).thenReturn(user);
+
+        User result = userService.updateObject(user);
+
+        assertNotNull(result);
+        verify(userRepository).save(user);
+    }
+
+    @Test
+    void updateObject_withNullUser_throwsException() {
+        assertThrows(IllegalArgumentException.class, () -> userService.updateObject(null));
     }
 }

@@ -2,7 +2,6 @@ package com.mikkytrionze.auth.roles.application.service;
 
 import com.mikkytrionze.auth.roles.api.request.RoleRequest;
 import com.mikkytrionze.auth.roles.application.exception.RoleNotFoundException;
-import com.mikkytrionze.auth.roles.domain.model.ERole;
 import com.mikkytrionze.auth.roles.domain.model.Permission;
 import com.mikkytrionze.auth.roles.domain.model.Role;
 import com.mikkytrionze.auth.roles.domain.repository.RoleRepository;
@@ -10,6 +9,8 @@ import com.mikkytrionze.auth.roles.api.Response.RolesResponse;
 import com.mikkytrionze.auth.roles.application.mapper.RoleMapper;
 import com.mikkytrionze.auth.roles.domain.service.PermissionService;
 import com.mikkytrionze.auth.roles.domain.service.RoleService;
+import com.mikkytrionze.role.application.dto.ERole;
+
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

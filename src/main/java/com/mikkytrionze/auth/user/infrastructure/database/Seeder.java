@@ -2,13 +2,14 @@ package com.mikkytrionze.auth.user.infrastructure.database;
 
 import com.mikkytrionze.auth.roles.domain.service.RoleService;
 import com.mikkytrionze.auth.user.application.service.UserService;
-import com.mikkytrionze.auth.roles.domain.model.ERole;
 import com.mikkytrionze.auth.roles.domain.model.Permission;
 import com.mikkytrionze.auth.roles.domain.model.Role;
 import com.mikkytrionze.auth.user.domain.model.User;
 import com.mikkytrionze.auth.roles.domain.repository.RoleRepository;
 import com.mikkytrionze.auth.roles.domain.service.PermissionService;
 import com.mikkytrionze.auth.user.domain.service.UserLookupService;
+import com.mikkytrionze.role.application.dto.ERole;
+
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
