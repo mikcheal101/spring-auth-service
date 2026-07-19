@@ -18,6 +18,14 @@ public interface UserLookupService {
     User findByUsername(String username);
 
     /**
+     * Retrieves the internal User domain model by user ID.
+     *
+     * @param userId the user ID to search for
+     * @return the User entity, or null if not found
+     */
+    User findByUserId(Long userId);
+
+    /**
      * Retrieves UserDetails for Spring Security authentication.
      * Used primarily by filters and authentication providers.
      *

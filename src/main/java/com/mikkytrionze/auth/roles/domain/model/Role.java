@@ -1,6 +1,8 @@
 package com.mikkytrionze.auth.roles.domain.model;
 
 import com.mikkytrionze.auth.common.domain.model.Auditable;
+import com.mikkytrionze.role.application.dto.ERole;
+
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.SuperBuilder;

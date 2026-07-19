@@ -2,8 +2,8 @@ package com.mikkytrionze.auth.roles.domain.service;
 
 import com.mikkytrionze.auth.roles.api.Response.RolesResponse;
 import com.mikkytrionze.auth.roles.api.request.RoleRequest;
-import com.mikkytrionze.auth.roles.domain.model.ERole;
 import com.mikkytrionze.auth.roles.domain.model.Role;
+import com.mikkytrionze.role.application.dto.ERole;
 import com.mikkytrionze.auth.common.domain.service.SaveAble;
 import com.mikkytrionze.auth.common.domain.service.UpdateAble;
 
