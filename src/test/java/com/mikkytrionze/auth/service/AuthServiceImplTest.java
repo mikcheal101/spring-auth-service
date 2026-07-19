@@ -27,12 +27,13 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.time.Instant;
 import java.util.Collections;
-
+import java.util.Map;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -96,7 +97,7 @@ class AuthServiceImplTest {
         when(authentication.getPrincipal()).thenReturn(userDetails);
         when(authenticationManager.authenticate(any(UsernamePasswordAuthenticationToken.class)))
                 .thenReturn(authentication);
-        when(jwtUtil.generateToken(username)).thenReturn(expectedToken);
+        when(jwtUtil.generateToken(eq(username), any(Map.class))).thenReturn(expectedToken);
         when(refreshTokenService.createRefreshToken(username)).thenReturn(refreshToken);
 
         SignInResponse response = authService.authenticateUser(request);
@@ -104,7 +105,7 @@ class AuthServiceImplTest {
         assertEquals(expectedToken, response.getToken());
         assertEquals(refreshToken.getToken(), response.getRefreshToken());
         verify(authenticationManager).authenticate(any(UsernamePasswordAuthenticationToken.class));
-        verify(jwtUtil).generateToken(username);
+        verify(jwtUtil).generateToken(eq(username), any(Map.class));
     }
 
     @Test
@@ -242,6 +243,43 @@ class AuthServiceImplTest {
         verify(jwtUtil).getTokenIdFromToken(accessToken);
         verify(jwtUtil).getExpirationFromToken(accessToken);
         verify(tokenBlacklistService, never()).blacklist(any(), anyLong());
+        verify(refreshTokenRepository).delete(storedToken);
+    }
+
+    @Test
+    void logOutUser_withBlankAccessToken_skipsBlacklistAndDeletesRefresh() {
+        String refreshTokenValue = "valid-refresh-jwt";
+        SignOutRequest request = SignOutRequest.builder()
+                .accessToken("   ")
+                .refreshToken(refreshTokenValue)
+                .build();
+        RefreshToken storedToken = RefreshToken.builder().token(refreshTokenValue).build();
+
+        when(refreshTokenRepository.findByToken(refreshTokenValue)).thenReturn(Optional.of(storedToken));
+
+        Boolean result = authService.logOutUser(request);
+
+        assertTrue(result);
+        verify(tokenBlacklistService, never()).blacklist(any(), anyLong());
+        verify(refreshTokenRepository).delete(storedToken);
+    }
+
+    @Test
+    void logOutUser_withBlacklistException_continuesLogout() {
+        String refreshTokenValue = "valid-refresh-jwt";
+        String accessToken = "access-jwt-token";
+        SignOutRequest request = SignOutRequest.builder()
+                .accessToken(accessToken)
+                .refreshToken(refreshTokenValue)
+                .build();
+        RefreshToken storedToken = RefreshToken.builder().token(refreshTokenValue).build();
+
+        when(jwtUtil.getTokenIdFromToken(accessToken)).thenThrow(new RuntimeException("JWT error"));
+        when(refreshTokenRepository.findByToken(refreshTokenValue)).thenReturn(Optional.of(storedToken));
+
+        Boolean result = authService.logOutUser(request);
+
+        assertTrue(result);
         verify(refreshTokenRepository).delete(storedToken);
     }
 }

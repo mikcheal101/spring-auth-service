@@ -1,12 +1,13 @@
 package com.mikkytrionze.auth.security;
 
-import com.mikkytrionze.auth.user.domain.service.UserLookupService;
 import com.mikkytrionze.auth.user.infrastructure.security.AuthTokenFilter;
 import com.mikkytrionze.infrastructure.jwt.JwtUtil;
 import com.mikkytrionze.auth.user.domain.service.TokenBlacklistService;
+import org.springframework.security.core.userdetails.UserDetailsService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -27,7 +28,7 @@ class AuthTokenFilterTest {
     private JwtUtil jwtUtil;
 
     @Mock
-    private UserLookupService userLookupService;
+    private UserDetailsService userDetailsService;
 
     @Mock
     private TokenBlacklistService tokenBlacklistService;
@@ -43,6 +44,11 @@ class AuthTokenFilterTest {
 
     @InjectMocks
     private AuthTokenFilter authTokenFilter;
+
+    @BeforeEach
+    void setUp() {
+        SecurityContextHolder.clearContext();
+    }
 
     @Test
     void doFilterInternal_withNoAuthHeader_passesThrough() throws Exception {
@@ -64,7 +70,7 @@ class AuthTokenFilterTest {
         when(request.getHeader("Authorization")).thenReturn("Bearer " + token);
         when(jwtUtil.validateJwt(token)).thenReturn(true);
         when(jwtUtil.getUsernameFromToken(token)).thenReturn(username);
-        when(userLookupService.loadUserByUsername(username)).thenReturn(userDetails);
+        when(userDetailsService.loadUserByUsername(username)).thenReturn(userDetails);
 
         authTokenFilter.doFilterInternal(request, response, filterChain);
 
@@ -127,6 +133,6 @@ class AuthTokenFilterTest {
         verify(jwtUtil).getTokenIdFromToken(token);
         verify(tokenBlacklistService).isBlacklisted(jti);
         verify(jwtUtil, never()).getUsernameFromToken(token);
-        verify(userLookupService, never()).loadUserByUsername(any());
+        verify(userDetailsService, never()).loadUserByUsername(any());
     }
 }
