@@ -25,8 +25,9 @@ public class UserEventPublisherImpl implements UserEventPublisher {
         log.info("Publishing UserUpdatedEvent to Kafka topic: {}", userUpdatedTopic);
 
         try {
-            kafkaTemplate.send(userUpdatedTopic, userUpdatedEvent);
-            log.info("UserUpdatedEvent published successfully: {}", userUpdatedEvent);
+            kafkaTemplate.send(userUpdatedTopic, userUpdatedEvent.getUserId().toString(), userUpdatedEvent);
+            log.info("UserUpdatedEvent published successfully, memberId {}, userId: {}", 
+                userUpdatedEvent.getMemberId(), userUpdatedEvent.getUserId());
         } catch (Exception e) {
             log.error("Failed to publish UserUpdatedEvent: {}", userUpdatedEvent, e);
         }
