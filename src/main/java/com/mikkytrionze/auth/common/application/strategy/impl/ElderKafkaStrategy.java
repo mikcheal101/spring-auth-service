@@ -27,7 +27,7 @@ public class ElderKafkaStrategy implements KafkaEventStrategy<ElderCreatedEvent>
     public void process(ElderCreatedEvent event) {
         log.info("Processing elder created event: {}", event);
 
-        User user = userLookupService.findByUserId(event.getMemberId());
+        User user = userLookupService.findByUserId(event.getUserId());
         Role role = roleService.findByName(ERole.ELDER).orElse(null);
 
         if (user == null) {
