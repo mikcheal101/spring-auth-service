@@ -26,14 +26,14 @@ public class DeaconKafkaStrategy implements KafkaEventStrategy<DeaconCreatedEven
     public void process(DeaconCreatedEvent event) {
         log.info("Processing elder created event: {}", event);
 
-        User user = userLookupService.findByUserId(event.getMemberId());
-        Role role = roleService.findByName(ERole.DEACON).orElse(null);
-
+        User user = userLookupService.findByUserId(event.getUserId());
+        
         if (user == null) {
-            log.warn("User with memberId {} not found!", event.getMemberId());
+            log.warn("User with memberId {} not found!", event.getUserId());
             return;
         }
 
+        Role role = roleService.findByName(ERole.DEACON).orElse(null);
         if (role == null) {
             log.warn("Role: {} not found!", ERole.DEACON.name());
             return;

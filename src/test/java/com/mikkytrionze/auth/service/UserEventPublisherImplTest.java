@@ -31,7 +31,7 @@ class UserEventPublisherImplTest {
 
         userEventPublisherImpl.publishUserUpdatedEvent(event);
 
-        verify(kafkaTemplate).send("user-updated-topic", event);
+        verify(kafkaTemplate).send("user-updated-topic", "2", event);
     }
 
     @Test
@@ -41,10 +41,10 @@ class UserEventPublisherImplTest {
                 .memberId(1L)
                 .userId(2L)
                 .build();
-        when(kafkaTemplate.send(anyString(), any())).thenThrow(new RuntimeException("Kafka error"));
+        when(kafkaTemplate.send(anyString(), anyString(), any())).thenThrow(new RuntimeException("Kafka error"));
 
         userEventPublisherImpl.publishUserUpdatedEvent(event);
 
-        verify(kafkaTemplate).send("user-updated-topic", event);
+        verify(kafkaTemplate).send("user-updated-topic", "2", event);
     }
 }
