@@ -213,4 +213,14 @@ class AuthControllerTest {
         assertThrows(RuntimeException.class, () -> authController.signOutUser(request));
         verify(authService).logOutUser(request);
     }
+
+    @Test
+    void handleUserAlreadyExists_returnsConflictWithMessage() {
+        UserAlreadyExistsException exception = new UserAlreadyExistsException("Username taken");
+
+        ResponseEntity<String> response = authController.handleUserAlreadyExists(exception);
+
+        assertEquals(HttpStatus.CONFLICT, response.getStatusCode());
+        assertEquals("Username taken", response.getBody());
+    }
 }

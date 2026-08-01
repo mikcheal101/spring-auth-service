@@ -49,7 +49,7 @@ class ElderCreatedStrategyTest {
     @Test
     void process_activateTrue_addsRole() {
         ElderCreatedEvent event = ElderCreatedEvent.builder()
-                .memberId(1L).activate(true).build();
+                .userId(1L).activate(true).build();
 
         when(userLookupService.findByUserId(1L)).thenReturn(user);
         when(roleService.findByName(ERole.ELDER)).thenReturn(Optional.of(elderRole));
@@ -64,7 +64,7 @@ class ElderCreatedStrategyTest {
     void process_activateFalse_removesRole() {
         user.getRoles().add(elderRole);
         ElderCreatedEvent event = ElderCreatedEvent.builder()
-                .memberId(1L).activate(false).build();
+                .userId(1L).activate(false).build();
 
         when(userLookupService.findByUserId(1L)).thenReturn(user);
         when(roleService.findByName(ERole.ELDER)).thenReturn(Optional.of(elderRole));
@@ -78,7 +78,7 @@ class ElderCreatedStrategyTest {
     @Test
     void process_userNotFound_doesNotUpdate() {
         ElderCreatedEvent event = ElderCreatedEvent.builder()
-                .memberId(99L).activate(true).build();
+                .userId(99L).activate(true).build();
 
         when(userLookupService.findByUserId(99L)).thenReturn(null);
 
@@ -90,7 +90,7 @@ class ElderCreatedStrategyTest {
     @Test
     void process_roleNotFound_doesNotUpdate() {
         ElderCreatedEvent event = ElderCreatedEvent.builder()
-                .memberId(1L).activate(true).build();
+                .userId(1L).activate(true).build();
 
         when(userLookupService.findByUserId(1L)).thenReturn(user);
         when(roleService.findByName(ERole.ELDER)).thenReturn(Optional.empty());

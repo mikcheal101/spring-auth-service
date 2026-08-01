@@ -210,4 +210,18 @@ class RoleServiceImplTest {
 
         assertThrows(RoleNotFoundException.class, () -> roleService.deleteRole(99L));
     }
+
+    @Test
+    void roleNotFoundException_withNonNullMessage_usesProvidedMessage() {
+        RoleNotFoundException exception = new RoleNotFoundException("Custom message");
+
+        assertEquals("Custom message", exception.getMessage());
+    }
+
+    @Test
+    void roleNotFoundException_withNullMessage_usesDefaultMessage() {
+        RoleNotFoundException exception = new RoleNotFoundException(null);
+
+        assertEquals("Role Not found!", exception.getMessage());
+    }
 }

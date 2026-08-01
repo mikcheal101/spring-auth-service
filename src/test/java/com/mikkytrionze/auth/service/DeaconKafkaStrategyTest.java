@@ -49,7 +49,7 @@ class DeaconKafkaStrategyTest {
     @Test
     void process_activateTrue_addsRole() {
         DeaconCreatedEvent event = DeaconCreatedEvent.builder()
-                .memberId(1L).activate(true).build();
+                .userId(1L).activate(true).build();
 
         when(userLookupService.findByUserId(1L)).thenReturn(user);
         when(roleService.findByName(ERole.DEACON)).thenReturn(Optional.of(deaconRole));
@@ -64,7 +64,7 @@ class DeaconKafkaStrategyTest {
     void process_activateFalse_removesRole() {
         user.getRoles().add(deaconRole);
         DeaconCreatedEvent event = DeaconCreatedEvent.builder()
-                .memberId(1L).activate(false).build();
+                .userId(1L).activate(false).build();
 
         when(userLookupService.findByUserId(1L)).thenReturn(user);
         when(roleService.findByName(ERole.DEACON)).thenReturn(Optional.of(deaconRole));
@@ -78,7 +78,7 @@ class DeaconKafkaStrategyTest {
     @Test
     void process_userNotFound_doesNotUpdate() {
         DeaconCreatedEvent event = DeaconCreatedEvent.builder()
-                .memberId(99L).activate(true).build();
+                .userId(99L).activate(true).build();
 
         when(userLookupService.findByUserId(99L)).thenReturn(null);
 
@@ -90,7 +90,7 @@ class DeaconKafkaStrategyTest {
     @Test
     void process_roleNotFound_doesNotUpdate() {
         DeaconCreatedEvent event = DeaconCreatedEvent.builder()
-                .memberId(1L).activate(true).build();
+                .userId(1L).activate(true).build();
 
         when(userLookupService.findByUserId(1L)).thenReturn(user);
         when(roleService.findByName(ERole.DEACON)).thenReturn(Optional.empty());
